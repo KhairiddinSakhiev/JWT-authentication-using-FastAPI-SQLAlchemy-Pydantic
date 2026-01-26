@@ -8,6 +8,7 @@ from .helpers import *
 from .security import *
 from .validators import *
 from .permissions import *
+from .filters import *
 
 auth = APIRouter()
 
@@ -147,6 +148,15 @@ async def add_role_to_user_view(data:SetRoleToUserSchema, db:Session=Depends(get
     return user
 
 
+@auth.get("/get-users", response_model=list[UserSchema])
+async def get_all_users(filters:UserFilter=Depends(), db:Session=Depends(get_db)):
+    users = db.query(User)
+    if filters.limit:
+        users = users.limit(filters.limit)
+    if filters.offset:
+        users = users.offset(filters.offset)
+    print("======> ", users)
+    return users
 
 
 
